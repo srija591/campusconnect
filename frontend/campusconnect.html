@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CampusConnect — Ambassador Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Sora:wght@400;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+/* ── TOKENS ────────────────────────────────────────────────────── */
+:root,[data-theme="light"]{
+  --color-bg:#f4f6fb;--color-surface:#ffffff;--color-surface-2:#f8f9fc;
+  --color-surface-offset:#eef0f6;--color-border:#e2e5ef;--color-divider:#eaecf3;
+  --color-text:#1a1d2e;--color-text-muted:#6b7280;--color-text-faint:#9ca3af;
+  --color-text-inverse:#ffffff;
+  --color-primary:#4f46e5;--color-primary-hover:#4338ca;--color-primary-active:#3730a3;
+  --color-primary-hl:rgba(79,70,229,.1);
+  --color-success:#16a34a;--color-success-hl:rgba(22,163,74,.1);
+  --color-warning:#d97706;--color-warning-hl:rgba(217,119,6,.1);
+  --color-error:#dc2626;--color-error-hl:rgba(220,38,38,.1);
+  --color-gold:#f59e0b;--color-purple:#7c3aed;--color-teal:#0891b2;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.07);--shadow-md:0 4px 12px rgba(0,0,0,.09);
+  --shadow-lg:0 12px 32px rgba(0,0,0,.12);
+  --radius-sm:.375rem;--radius-md:.5rem;--radius-lg:.75rem;--radius-xl:1rem;--radius-full:9999px;
+  --transition:180ms cubic-bezier(.16,1,.3,1);
+  --sidebar-w:240px;
+  --text-xs:clamp(.75rem,.7rem + .25vw,.875rem);
+  --text-sm:clamp(.875rem,.8rem + .35vw,1rem);
+  --text-base:clamp(1rem,.95rem + .25vw,1.125rem);
+  --text-lg:clamp(1.125rem,1rem + .75vw,1.5rem);
+  --text-xl:clamp(1.5rem,1.2rem + 1.25vw,2.25rem);
+  --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-5:1.25rem;
+  --space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;--space-12:3rem;--space-16:4rem;
+  --font-body:'Inter',sans-serif;--font-display:'Sora',sans-serif;
+}
+[data-theme="dark"]{
+  --color-bg:#0f1117;--color-surface:#181c27;--color-surface-2:#1e2235;
+  --color-surface-offset:#232840;--color-border:#2d3352;--color-divider:#252b44;
+  --color-text:#e8eaf6;--color-text-muted:#8b93b8;--color-text-faint:#4d5680;
+  --color-text-inverse:#0f1117;
+  --color-primary:#818cf8;--color-primary-hover:#a5b4fc;--color-primary-active:#c7d2fe;
+  --color-primary-hl:rgba(129,140,248,.15);
+  --color-success:#4ade80;--color-success-hl:rgba(74,222,128,.12);
+  --color-warning:#fbbf24;--color-warning-hl:rgba(251,191,36,.12);
+  --color-error:#f87171;--color-error-hl:rgba(248,113,113,.12);
+  --color-gold:#fcd34d;--color-purple:#c084fc;--color-teal:#22d3ee;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.3);--shadow-md:0 4px 12px rgba(0,0,0,.4);
+  --shadow-lg:0 12px 32px rgba(0,0,0,.5);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font-body);font-size:var(--text-sm);color:var(--color-text);
+  background:var(--color-bg);min-height:100dvh;transition:background var(--transition),color var(--transition)}
+img,svg{display:block}
+button{cursor:pointer;border:none;background:none;font:inherit;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+/* ── SCROLLBAR ─────────────────────────────────────────────────── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--color-border);border-radius:var(--radius-full)}
+/* ── LAYOUT SHELLS ─────────────────────────────────────────────── */
+#auth-screen{display:flex;min-height:100dvh;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--color-bg) 0%,var(--color-surface-offset) 100%)}
+#app{display:none;min-height:100dvh;flex-direction:column}
+.app-layout{display:flex;flex:1;overflow:hidden;height:calc(100dvh - 56px)}
+/* ── TOP BAR ───────────────────────────────────────────────────── */
+.topbar{height:56px;background:var(--color-surface);border-bottom:1px solid var(--color-border);
+  display:flex;align-items:center;padding:0 var(--space-4);gap:var(--space-3);
+  position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm)}
+.topbar-logo{display:flex;align-items:center;gap:var(--space-2);font-family:var(--font-display);
+  font-weight:700;font-size:var(--text-base);color:var(--color-primary);min-width:200px}
+.topbar-logo svg{flex-shrink:0}
+.topbar-spacer{flex:1}
+.topbar-actions{display:flex;align-items:center;gap:var(--space-2)}
+.topbar-user{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);
+  border-radius:var(--radius-full);background:var(--color-surface-offset);
+  font-size:var(--text-xs);font-weight:500;cursor:pointer}
+.avatar{width:28px;height:28px;border-radius:var(--radius-full);background:var(--color-primary);
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;flex-shrink:0}
+.icon-btn{width:36px;height:36px;border-radius:var(--radius-md);display:flex;align-items:center;
+  justify-content:center;color:var(--color-text-muted);transition:background var(--transition),color var(--transition)}
+.icon-btn:hover{background:var(--color-surface-offset);color:var(--color-text)}
+/* ── SIDEBAR ───────────────────────────────────────────────────── */
+.sidebar{width:var(--sidebar-w);background:var(--color-surface);border-right:1px solid var(--color-border);
+  display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;padding:var(--space-4) 0}
+.nav-section-label{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--color-text-faint);padding:0 var(--space-4) var(--space-2)}
+.nav-item{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-4);
+  border-radius:0;color:var(--color-text-muted);font-size:var(--text-sm);font-weight:500;
+  cursor:pointer;transition:background var(--transition),color var(--transition);width:100%;text-align:left}
+.nav-item:hover{background:var(--color-surface-offset);color:var(--color-text)}
+.nav-item.active{background:var(--color-primary-hl);color:var(--color-primary);font-weight:600}
+.nav-item svg{flex-shrink:0;opacity:.7}
+.nav-item.active svg{opacity:1}
+.nav-divider{height:1px;background:var(--color-divider);margin:var(--space-3) var(--space-4)}
+.sidebar-footer{margin-top:auto;padding:var(--space-4);border-top:1px solid var(--color-divider)}
+/* ── MAIN CONTENT ──────────────────────────────────────────────── */
+.main-content{flex:1;overflow-y:auto;padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-6)}
+.page{display:none;flex-direction:column;gap:var(--space-6)}
+.page.active{display:flex}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:var(--space-3)}
+.page-title{font-family:var(--font-display);font-size:var(--text-xl);font-weight:700;color:var(--color-text)}
+.page-subtitle{font-size:var(--text-sm);color:var(--color-text-muted);margin-top:var(--space-1)}
+/* ── CARDS ─────────────────────────────────────────────────────── */
+.card{background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:var(--radius-xl);padding:var(--space-5);box-shadow:var(--shadow-sm)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-4)}
+.card-title{font-family:var(--font-display);font-size:var(--text-base);font-weight:600}
+/* ── KPI GRID ──────────────────────────────────────────────────── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:var(--space-4)}
+.kpi-card{background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:var(--radius-xl);padding:var(--space-5);box-shadow:var(--shadow-sm)}
+.kpi-icon{width:40px;height:40px;border-radius:var(--radius-lg);display:flex;align-items:center;
+  justify-content:center;font-size:1.2rem;margin-bottom:var(--space-3)}
+.kpi-value{font-family:var(--font-display);font-size:var(--text-xl);font-weight:700;
+  font-variant-numeric:tabular-nums lining-nums;line-height:1}
+.kpi-label{font-size:var(--text-xs);color:var(--color-text-muted);margin-top:var(--space-1)}
+.kpi-change{font-size:var(--text-xs);font-weight:600;margin-top:var(--space-2)}
+.kpi-change.up{color:var(--color-success)}
+.kpi-change.neu{color:var(--color-text-muted)}
+/* ── BADGES ────────────────────────────────────────────────────── */
+.badge{display:inline-flex;align-items:center;gap:var(--space-1);padding:.2em .6em;
+  border-radius:var(--radius-full);font-size:var(--text-xs);font-weight:600;line-height:1.4}
+.badge-primary{background:var(--color-primary-hl);color:var(--color-primary)}
+.badge-success{background:var(--color-success-hl);color:var(--color-success)}
+.badge-warning{background:var(--color-warning-hl);color:var(--color-warning)}
+.badge-error{background:var(--color-error-hl);color:var(--color-error)}
+.badge-muted{background:var(--color-surface-offset);color:var(--color-text-muted)}
+/* ── BUTTONS ───────────────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-4);
+  border-radius:var(--radius-md);font-size:var(--text-sm);font-weight:600;
+  transition:background var(--transition),box-shadow var(--transition),transform var(--transition);border:1px solid transparent}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--color-primary);color:#fff}
+.btn-primary:hover{background:var(--color-primary-hover);box-shadow:0 0 0 3px var(--color-primary-hl)}
+.btn-secondary{background:var(--color-surface-offset);color:var(--color-text);border-color:var(--color-border)}
+.btn-secondary:hover{background:var(--color-divider)}
+.btn-success{background:var(--color-success);color:#fff}
+.btn-success:hover{opacity:.9}
+.btn-danger{background:var(--color-error);color:#fff}
+.btn-danger:hover{opacity:.9}
+.btn-sm{padding:var(--space-1) var(--space-3);font-size:var(--text-xs)}
+/* ── INPUTS ────────────────────────────────────────────────────── */
+.input-group{display:flex;flex-direction:column;gap:var(--space-1)}
+.input-label{font-size:var(--text-xs);font-weight:600;color:var(--color-text-muted)}
+.input{width:100%;padding:var(--space-2) var(--space-3);border:1px solid var(--color-border);
+  border-radius:var(--radius-md);background:var(--color-surface);font-size:var(--text-sm);
+  transition:border-color var(--transition),box-shadow var(--transition)}
+.input:focus{outline:none;border-color:var(--color-primary);box-shadow:0 0 0 3px var(--color-primary-hl)}
+select.input{cursor:pointer}
+/* ── TABLES ────────────────────────────────────────────────────── */
+.table-wrap{overflow-x:auto;border-radius:var(--radius-lg);border:1px solid var(--color-border)}
+table{width:100%;border-collapse:collapse;font-size:var(--text-sm)}
+thead{background:var(--color-surface-2)}
+th{padding:var(--space-3) var(--space-4);text-align:left;font-size:var(--text-xs);
+  font-weight:700;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em;
+  border-bottom:1px solid var(--color-border);white-space:nowrap}
+td{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-divider);
+  font-variant-numeric:tabular-nums;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--color-surface-2)}
+/* ── AUTH SCREEN ───────────────────────────────────────────────── */
+.auth-card{background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:var(--radius-xl);padding:var(--space-10);width:100%;max-width:420px;
+  box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:var(--space-6)}
+.auth-logo{display:flex;align-items:center;gap:var(--space-3);justify-content:center}
+.auth-logo-text{font-family:var(--font-display);font-size:var(--text-lg);font-weight:700;color:var(--color-primary)}
+.auth-heading{text-align:center}
+.auth-heading h1{font-family:var(--font-display);font-size:var(--text-lg);font-weight:700}
+.auth-heading p{font-size:var(--text-sm);color:var(--color-text-muted);margin-top:var(--space-1)}
+.auth-form{display:flex;flex-direction:column;gap:var(--space-4)}
+.auth-switch{text-align:center;font-size:var(--text-xs);color:var(--color-text-muted)}
+.auth-switch a{color:var(--color-primary);font-weight:600;cursor:pointer}
+.role-tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--color-border);
+  border-radius:var(--radius-md);overflow:hidden}
+.role-tab{padding:var(--space-2);text-align:center;font-size:var(--text-xs);font-weight:600;
+  cursor:pointer;transition:background var(--transition),color var(--transition);color:var(--color-text-muted)}
+.role-tab.active{background:var(--color-primary);color:#fff}
+.auth-error{font-size:var(--text-xs);color:var(--color-error);text-align:center;min-height:16px}
+/* ── LEADERBOARD ───────────────────────────────────────────────── */
+.lb-podium{display:flex;align-items:flex-end;justify-content:center;gap:var(--space-4);margin-bottom:var(--space-6)}
+.lb-podium-item{display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
+.lb-avatar{border-radius:var(--radius-full);display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-weight:700;color:#fff}
+.lb-podium-item:nth-child(1) .lb-avatar{width:64px;height:64px;font-size:1.4rem;background:var(--color-gold)}
+.lb-podium-item:nth-child(2) .lb-avatar{width:52px;height:52px;font-size:1.1rem;background:var(--color-primary)}
+.lb-podium-item:nth-child(3) .lb-avatar{width:44px;height:44px;font-size:.9rem;background:var(--color-teal)}
+.lb-pedestal{border-radius:var(--radius-md) var(--radius-md) 0 0;width:80px;display:flex;
+  align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:var(--text-lg);color:#fff}
+.lb-pedestal-1{height:90px;background:var(--color-gold)}
+.lb-pedestal-2{height:70px;background:var(--color-primary);opacity:.8}
+.lb-pedestal-3{height:54px;background:var(--color-teal);opacity:.8}
+.lb-name{font-size:var(--text-xs);font-weight:600;text-align:center;max-width:80px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-pts{font-size:var(--text-xs);color:var(--color-text-muted)}
+/* ── TASK CARDS ────────────────────────────────────────────────── */
+.task-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--space-4)}
+.task-card{background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:var(--radius-xl);padding:var(--space-5);display:flex;flex-direction:column;gap:var(--space-3);
+  box-shadow:var(--shadow-sm);transition:box-shadow var(--transition),transform var(--transition)}
+.task-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.task-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-2)}
+.task-title{font-weight:600;font-size:var(--text-sm);line-height:1.4}
+.task-desc{font-size:var(--text-xs);color:var(--color-text-muted);line-height:1.5;flex:1}
+.task-meta{display:flex;align-items:center;justify-content:space-between;padding-top:var(--space-3);
+  border-top:1px solid var(--color-divider);flex-wrap:wrap;gap:var(--space-2)}
+.task-points{display:flex;align-items:center;gap:var(--space-1);font-weight:700;color:var(--color-gold);font-size:var(--text-sm)}
+.task-deadline{font-size:var(--text-xs);color:var(--color-text-faint)}
+/* ── MODAL ─────────────────────────────────────────────────────── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);
+  z-index:200;display:none;align-items:center;justify-content:center;padding:var(--space-4)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);
+  width:100%;max-width:500px;max-height:90dvh;overflow-y:auto;box-shadow:var(--shadow-lg);
+  animation:modal-in .2s cubic-bezier(.16,1,.3,1)}
+@keyframes modal-in{from{opacity:0;transform:scale(.95) translateY(8px)}to{opacity:1;transform:none}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:var(--space-5);
+  border-bottom:1px solid var(--color-divider)}
+.modal-title{font-family:var(--font-display);font-size:var(--text-base);font-weight:700}
+.modal-body{padding:var(--space-5);display:flex;flex-direction:column;gap:var(--space-4)}
+.modal-footer{display:flex;justify-content:flex-end;gap:var(--space-3);padding:var(--space-4) var(--space-5);
+  border-top:1px solid var(--color-divider)}
+/* ── TOAST ─────────────────────────────────────────────────────── */
+#toast-container{position:fixed;bottom:var(--space-6);right:var(--space-6);
+  display:flex;flex-direction:column;gap:var(--space-2);z-index:300}
+.toast{padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);font-size:var(--text-sm);
+  font-weight:500;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:var(--space-2);
+  animation:toast-in .3s cubic-bezier(.16,1,.3,1);max-width:320px}
+@keyframes toast-in{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.toast.success{background:var(--color-success);color:#fff}
+.toast.error{background:var(--color-error);color:#fff}
+.toast.info{background:var(--color-primary);color:#fff}
+/* ── PROGRESS BAR ──────────────────────────────────────────────── */
+.progress-bar{width:100%;height:8px;background:var(--color-surface-offset);border-radius:var(--radius-full);overflow:hidden}
+.progress-fill{height:100%;border-radius:var(--radius-full);background:linear-gradient(90deg,var(--color-primary),var(--color-purple));
+  transition:width .6s cubic-bezier(.16,1,.3,1)}
+/* ── BADGE CHIP ────────────────────────────────────────────────── */
+.badge-chip{display:inline-flex;align-items:center;gap:var(--space-1);padding:var(--space-1) var(--space-3);
+  border-radius:var(--radius-full);border:1px solid var(--color-border);
+  font-size:var(--text-xs);background:var(--color-surface-2)}
+/* ── STREAK ────────────────────────────────────────────────────── */
+.streak-flame{font-size:1.4rem;line-height:1}
+/* ── EMPTY STATE ───────────────────────────────────────────────── */
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:var(--space-16) var(--space-8);gap:var(--space-3)}
+.empty-icon{font-size:3rem;opacity:.4}
+.empty h3{font-weight:600;font-size:var(--text-base)}
+.empty p{font-size:var(--text-sm);color:var(--color-text-muted);max-width:36ch}
+/* ── SKELETON ──────────────────────────────────────────────────── */
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.skeleton{background:linear-gradient(90deg,var(--color-surface-offset) 25%,var(--color-divider) 50%,var(--color-surface-offset) 75%);
+  background-size:200% 100%;animation:shimmer 1.5s ease-in-out infinite;border-radius:var(--radius-sm)}
+/* ── TABS ──────────────────────────────────────────────────────── */
+.tabs{display:flex;border-bottom:2px solid var(--color-divider);gap:var(--space-1)}
+.tab{padding:var(--space-2) var(--space-4);font-size:var(--text-sm);font-weight:600;
+  color:var(--color-text-muted);border-bottom:2px solid transparent;margin-bottom:-2px;
+  cursor:pointer;transition:color var(--transition),border-color var(--transition)}
+.tab.active{color:var(--color-primary);border-bottom-color:var(--color-primary)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+/* ── CHART WRAP ────────────────────────────────────────────────── */
+.chart-wrap{position:relative;height:220px}
+/* ── PROFILE ───────────────────────────────────────────────────── */
+.profile-hero{background:linear-gradient(135deg,var(--color-primary) 0%,var(--color-purple) 100%);
+  border-radius:var(--radius-xl);padding:var(--space-8);color:#fff;display:flex;align-items:center;gap:var(--space-6);flex-wrap:wrap}
+.profile-avatar{width:80px;height:80px;border-radius:var(--radius-full);background:rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;
+  font-family:var(--font-display);border:3px solid rgba(255,255,255,.4);flex-shrink:0}
+.profile-info h2{font-family:var(--font-display);font-size:var(--text-lg);font-weight:700}
+.profile-info p{opacity:.8;font-size:var(--text-sm)}
+.profile-stats{display:flex;gap:var(--space-6);margin-top:var(--space-3);flex-wrap:wrap}
+.profile-stat{text-align:center}
+.profile-stat-val{font-family:var(--font-display);font-size:var(--text-base);font-weight:700}
+.profile-stat-lbl{font-size:var(--text-xs);opacity:.7}
+/* ── GRID UTILS ────────────────────────────────────────────────── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4)}
+@media(max-width:768px){
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .sidebar{display:none}.topbar-logo{min-width:auto}
+  .lb-podium{gap:var(--space-2)}
+  .profile-hero{flex-direction:column;text-align:center}
+}
+/* ── NUMBER ANIM ───────────────────────────────────────────────── */
+@property --num{syntax:'<integer>';inherits:false;initial-value:0}
+.count-anim{animation:count 1.2s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes count{from{--num:0}to{--num:var(--target)}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ AUTH SCREEN ════════════════════════ -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+        <rect width="36" height="36" rx="10" fill="var(--color-primary)"/>
+        <circle cx="18" cy="14" r="5" fill="white" opacity=".9"/>
+        <path d="M8 28c0-5.523 4.477-10 10-10s10 4.477 10 10" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+        <circle cx="26" cy="10" r="2.5" fill="var(--color-gold)"/>
+        <circle cx="10" cy="22" r="2" fill="white" opacity=".5"/>
+      </svg>
+      <span class="auth-logo-text">CampusConnect</span>
+    </div>
+    <div class="auth-heading">
+      <h1 id="auth-title">Welcome back</h1>
+      <p id="auth-subtitle">Sign in to your ambassador account</p>
+    </div>
+    <!-- Role tabs (register only) -->
+    <div class="role-tabs" id="role-tabs" style="display:none">
+      <div class="role-tab active" onclick="setRole('ambassador',this)">🎓 Ambassador</div>
+      <div class="role-tab" onclick="setRole('org',this)">🏢 Organisation</div>
+    </div>
+    <div class="auth-form" id="auth-form">
+      <div class="input-group" id="name-field" style="display:none">
+        <label class="input-label">Full Name</label>
+        <input class="input" id="inp-name" type="text" placeholder="Your full name"/>
+      </div>
+      <div class="input-group" id="college-field" style="display:none">
+        <label class="input-label" id="college-label">College / University</label>
+        <input class="input" id="inp-college" type="text" placeholder="e.g. BITS Hyderabad"/>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Email address</label>
+        <input class="input" id="inp-email" type="email" placeholder="you@college.edu"/>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Password</label>
+        <input class="input" id="inp-password" type="password" placeholder="••••••••"/>
+      </div>
+      <div class="auth-error" id="auth-error"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:var(--space-3)" onclick="handleAuth()">
+        <span id="auth-btn-text">Sign in</span>
+      </button>
+    </div>
+    <div class="auth-switch" id="auth-switch">
+      Don't have an account? <a onclick="switchMode('register')">Create one</a>
+    </div>
+    <!-- Demo credentials -->
+    <div style="background:var(--color-surface-offset);border-radius:var(--radius-md);padding:var(--space-3);font-size:var(--text-xs);color:var(--color-text-muted)">
+      <strong style="color:var(--color-text)">Demo accounts:</strong><br/>
+      Org Admin: <code>admin@campusconnect.com</code> / <code>admin123</code><br/>
+      Ambassador: Register with any email
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ APP ════════════════════════════════ -->
+<div id="app">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-logo">
+      <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+        <rect width="36" height="36" rx="10" fill="var(--color-primary)"/>
+        <circle cx="18" cy="14" r="5" fill="white" opacity=".9"/>
+        <path d="M8 28c0-5.523 4.477-10 10-10s10 4.477 10 10" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+        <circle cx="26" cy="10" r="2.5" fill="var(--color-gold)"/>
+      </svg>
+      CampusConnect
+    </div>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-actions">
+      <button class="icon-btn" data-theme-toggle aria-label="Toggle theme" onclick="toggleTheme()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <div class="topbar-user" onclick="navigate('profile')">
+        <div class="avatar" id="topbar-avatar">U</div>
+        <span id="topbar-name">User</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <!-- Ambassador nav -->
+      <div id="amb-nav">
+        <div class="nav-section-label">Ambassador</div>
+        <button class="nav-item active" onclick="navigate('dashboard')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </button>
+        <button class="nav-item" onclick="navigate('tasks')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Tasks
+        </button>
+        <button class="nav-item" onclick="navigate('my-submissions')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          My Submissions
+        </button>
+        <button class="nav-item" onclick="navigate('leaderboard')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 20 18 10"/><polyline points="12 20 12 4"/><polyline points="6 20 6 14"/></svg>
+          Leaderboard
+        </button>
+        <button class="nav-item" onclick="navigate('profile')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          My Profile
+        </button>
+      </div>
+      <!-- Org nav -->
+      <div id="org-nav" style="display:none">
+        <div class="nav-section-label">Organisation</div>
+        <button class="nav-item active" onclick="navigate('org-dashboard')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Overview
+        </button>
+        <button class="nav-item" onclick="navigate('manage-tasks')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Manage Tasks
+        </button>
+        <button class="nav-item" onclick="navigate('review')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Review Proofs
+        </button>
+        <button class="nav-item" onclick="navigate('org-leaderboard')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 20 18 10"/><polyline points="12 20 12 4"/><polyline points="6 20 6 14"/></svg>
+          Leaderboard
+        </button>
+        <button class="nav-item" onclick="navigate('ambassadors')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Ambassadors
+        </button>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="sidebar-footer">
+        <button class="nav-item" onclick="logout()" style="color:var(--color-error)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign out
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+
+      <!-- ── AMBASSADOR DASHBOARD ── -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" id="dash-greeting">Good morning! 👋</h1>
+            <p class="page-subtitle">Here's how you're doing this week</p>
+          </div>
+          <button class="btn btn-primary" onclick="navigate('tasks')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Browse Tasks
+          </button>
+        </div>
+        <div class="kpi-grid" id="amb-kpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Your Progress</span><span class="badge badge-primary" id="dash-level"></span></div>
+            <div style="margin-bottom:var(--space-2);font-size:var(--text-xs);color:var(--color-text-muted)">
+              Points to next level: <strong id="pts-to-next"></strong>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="level-progress" style="width:0%"></div></div>
+            <div style="margin-top:var(--space-4)">
+              <div class="card-title" style="font-size:var(--text-sm);margin-bottom:var(--space-3)">Your Badges</div>
+              <div id="badge-list" style="display:flex;flex-wrap:wrap;gap:var(--space-2)"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Rank on Leaderboard</span></div>
+            <div id="mini-leaderboard"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent Tasks</span>
+            <button class="btn btn-secondary btn-sm" onclick="navigate('tasks')">View all</button>
+          </div>
+          <div class="task-grid" id="recent-tasks"></div>
+        </div>
+      </div>
+
+      <!-- ── TASKS ── -->
+      <div class="page" id="page-tasks">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Available Tasks</h1>
+            <p class="page-subtitle">Complete tasks to earn points and badges</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap">
+          <select class="input" style="width:auto" id="task-filter" onchange="renderTasks()">
+            <option value="all">All Tasks</option>
+            <option value="not_started">Not Started</option>
+            <option value="pending">Submitted</option>
+            <option value="approved">Approved</option>
+          </select>
+          <span id="task-count" style="font-size:var(--text-xs);color:var(--color-text-muted)"></span>
+        </div>
+        <div class="task-grid" id="tasks-grid"></div>
+      </div>
+
+      <!-- ── MY SUBMISSIONS ── -->
+      <div class="page" id="page-my-submissions">
+        <div class="page-header">
+          <h1 class="page-title">My Submissions</h1>
+        </div>
+        <div class="card">
+          <div class="table-wrap"><table>
+            <thead><tr><th>Task</th><th>Points</th><th>Submitted</th><th>Status</th><th>Note</th></tr></thead>
+            <tbody id="my-subs-body"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- ── LEADERBOARD ── -->
+      <div class="page" id="page-leaderboard">
+        <div class="page-header">
+          <h1 class="page-title">Leaderboard 🏆</h1>
+          <p class="page-subtitle">Real-time rankings across all ambassadors</p>
+        </div>
+        <div class="card">
+          <div class="lb-podium" id="lb-podium"></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>#</th><th>Ambassador</th><th>College</th><th>Points</th><th>Badges</th><th>Streak</th></tr></thead>
+            <tbody id="lb-body"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- ── PROFILE ── -->
+      <div class="page" id="page-profile">
+        <div class="profile-hero" id="profile-hero"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Badges Earned</span></div>
+            <div id="profile-badges" style="display:flex;flex-wrap:wrap;gap:var(--space-2)"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Activity Summary</span></div>
+            <div id="profile-summary" style="display:flex;flex-direction:column;gap:var(--space-3)"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ORG DASHBOARD ── -->
+      <div class="page" id="page-org-dashboard">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Program Overview</h1>
+            <p class="page-subtitle">CampusConnect — UnsaidTalks Ambassador Program</p>
+          </div>
+        </div>
+        <div class="kpi-grid" id="org-kpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Submission Status</span></div>
+            <div class="chart-wrap"><canvas id="status-chart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Points by College</span></div>
+            <div class="chart-wrap"><canvas id="college-chart"></canvas></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Top Ambassadors</span>
+            <button class="btn btn-secondary btn-sm" onclick="navigate('org-leaderboard')">Full Leaderboard</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Rank</th><th>Ambassador</th><th>College</th><th>Points</th><th>Badges</th></tr></thead>
+            <tbody id="org-top-body"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- ── MANAGE TASKS ── -->
+      <div class="page" id="page-manage-tasks">
+        <div class="page-header">
+          <h1 class="page-title">Manage Tasks</h1>
+          <button class="btn btn-primary" onclick="openModal('create-task-modal')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New Task
+          </button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Task</th><th>Points</th><th>Proof Type</th><th>Deadline</th><th>Submissions</th><th>Actions</th></tr></thead>
+          <tbody id="manage-tasks-body"></tbody>
+        </table></div>
+      </div>
+
+      <!-- ── REVIEW PROOFS ── -->
+      <div class="page" id="page-review">
+        <div class="page-header">
+          <h1 class="page-title">Review Proofs</h1>
+        </div>
+        <div class="tabs">
+          <div class="tab active" onclick="filterSubs('pending',this)">Pending</div>
+          <div class="tab" onclick="filterSubs('approved',this)">Approved</div>
+          <div class="tab" onclick="filterSubs('rejected',this)">Rejected</div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Ambassador</th><th>College</th><th>Task</th><th>Points</th><th>Proof</th><th>Submitted</th><th>Actions</th></tr></thead>
+          <tbody id="review-body"></tbody>
+        </table></div>
+      </div>
+
+      <!-- ── ORG LEADERBOARD ── -->
+      <div class="page" id="page-org-leaderboard">
+        <div class="page-header">
+          <h1 class="page-title">Leaderboard 🏆</h1>
+        </div>
+        <div class="card">
+          <div class="lb-podium" id="org-lb-podium"></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>#</th><th>Ambassador</th><th>College</th><th>Points</th><th>Badges</th><th>Streak</th></tr></thead>
+            <tbody id="org-lb-body"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- ── AMBASSADORS ── -->
+      <div class="page" id="page-ambassadors">
+        <div class="page-header">
+          <h1 class="page-title">All Ambassadors</h1>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Name</th><th>College</th><th>Points</th><th>Badges</th><th>Joined</th><th>Streak</th></tr></thead>
+          <tbody id="ambassadors-body"></tbody>
+        </table></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════════════ MODALS ══════════════════════════════ -->
+<!-- Submit proof -->
+<div class="modal-overlay" id="submit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="submit-modal-title">Submit Proof</span>
+      <button class="icon-btn" onclick="closeModal('submit-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:var(--text-sm);color:var(--color-text-muted)" id="submit-task-desc"></div>
+      <div class="input-group">
+        <label class="input-label" id="proof-label">Proof (paste link or description)</label>
+        <textarea class="input" id="proof-input" rows="4" placeholder="Paste your proof link or describe what you did..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('submit-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitProof()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create task -->
+<div class="modal-overlay" id="create-task-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Create New Task</span>
+      <button class="icon-btn" onclick="closeModal('create-task-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="input-group">
+        <label class="input-label">Task Title</label>
+        <input class="input" id="ct-title" placeholder="e.g. Share on LinkedIn"/>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Description</label>
+        <textarea class="input" id="ct-desc" rows="3" placeholder="What should ambassadors do?"></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="input-group">
+          <label class="input-label">Points</label>
+          <input class="input" id="ct-points" type="number" min="10" max="500" placeholder="50"/>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Proof Type</label>
+          <select class="input" id="ct-proof">
+            <option value="link">Link</option>
+            <option value="screenshot">Screenshot/Text</option>
+            <option value="text">Description</option>
+          </select>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Deadline</label>
+        <input class="input" id="ct-deadline" type="date"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('create-task-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="createTask()">Create Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- Review proof modal -->
+<div class="modal-overlay" id="review-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Review Submission</span>
+      <button class="icon-btn" onclick="closeModal('review-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--color-surface-offset);border-radius:var(--radius-md);padding:var(--space-3)">
+        <div style="font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:var(--space-1)">Ambassador Proof</div>
+        <div id="review-proof-text" style="font-size:var(--text-sm);word-break:break-all"></div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Review Note (optional)</label>
+        <textarea class="input" id="review-note" rows="2" placeholder="Add feedback for the ambassador..."></textarea>
+      </div>
+      <input type="hidden" id="review-sub-id"/>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('review-modal')">Cancel</button>
+      <button class="btn btn-danger" onclick="reviewSub('reject')">Reject</button>
+      <button class="btn btn-success" onclick="reviewSub('approve')">Approve ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script>
+// ─── CONFIG ────────────────────────────────────────────────────
+const API = 'http://localhost:8000';
+let currentUser = null, token = null;
+let allTasks = [], allSubs = [], leaderboardData = [];
+let currentSubFilter = 'pending';
+let currentTaskId = null;
+let statusChart = null, collegeChart = null;
+
+// ─── THEME ──────────────────────────────────────────────────────
+function toggleTheme(){
+  const h=document.documentElement;
+  const t=h.getAttribute('data-theme')==='dark'?'light':'dark';
+  h.setAttribute('data-theme',t);
+  const btn=document.querySelector('[data-theme-toggle]');
+  btn.innerHTML=t==='dark'
+    ?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+    :'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  if(statusChart) statusChart.destroy(), statusChart=null;
+  if(collegeChart) collegeChart.destroy(), collegeChart=null;
+}
+
+// ─── TOAST ──────────────────────────────────────────────────────
+function toast(msg,type='info'){
+  const c=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span>${type==='success'?'✓':type==='error'?'✕':'ℹ'}</span> ${msg}`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(20px)';
+    setTimeout(()=>t.remove(),300)},3000);
+}
+
+// ─── API HELPERS ────────────────────────────────────────────────
+async function api(endpoint,method='GET',body=null){
+  const opts={method,headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'}};
+  if(body) opts.body=JSON.stringify(body);
+  try{
+    const r=await fetch(API+endpoint,opts);
+    const d=await r.json();
+    if(r.status===401){logout();return null}
+    if(!r.ok) throw new Error(d.detail||'Error');
+    return d;
+  }catch(e){
+    if(e.message==='Failed to fetch') toast('Cannot reach backend. Make sure the server is running on port 8000.','error');
+    else toast(e.message,'error');
+    return null;
+  }
+}
+
+// ─── AUTH ────────────────────────────────────────────────────────
+let authMode='login', selectedRole='ambassador';
+function setRole(r,el){
+  selectedRole=r;
+  document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const lbl=document.getElementById('college-label');
+  lbl.textContent=r==='org'?'Organisation / Company Name':'College / University';
+}
+function switchMode(m){
+  authMode=m;
+  document.getElementById('auth-title').textContent=m==='login'?'Welcome back':'Create account';
+  document.getElementById('auth-subtitle').textContent=m==='login'?'Sign in to your account':'Join the ambassador program';
+  document.getElementById('auth-btn-text').textContent=m==='login'?'Sign in':'Create account';
+  document.getElementById('name-field').style.display=m==='register'?'':'none';
+  document.getElementById('college-field').style.display=m==='register'?'':'none';
+  document.getElementById('role-tabs').style.display=m==='register'?'':'none';
+  document.getElementById('auth-switch').innerHTML=m==='login'
+    ?`Don't have an account? <a onclick="switchMode('register')">Create one</a>`
+    :`Already have an account? <a onclick="switchMode('login')">Sign in</a>`;
+  document.getElementById('auth-error').textContent='';
+}
+async function handleAuth(){
+  const email=document.getElementById('inp-email').value.trim();
+  const password=document.getElementById('inp-password').value;
+  const errEl=document.getElementById('auth-error');
+  errEl.textContent='';
+  if(!email||!password){errEl.textContent='Please fill in all fields';return}
+  if(authMode==='login'){
+    const fd=new FormData();fd.append('username',email);fd.append('password',password);
+    try{
+      const r=await fetch(API+'/auth/login',{method:'POST',body:fd});
+      const d=await r.json();
+      if(!r.ok){errEl.textContent=d.detail||'Invalid credentials';return}
+      onLogin(d);
+    }catch{errEl.textContent='Cannot reach backend. Is the server running?'}
+  } else {
+    const name=document.getElementById('inp-name').value.trim();
+    const college=document.getElementById('inp-college').value.trim();
+    if(!name){errEl.textContent='Please enter your name';return}
+    try{
+      const r=await fetch(API+'/auth/register',{method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name,email,password,role:selectedRole,college})});
+      const d=await r.json();
+      if(!r.ok){errEl.textContent=d.detail||'Registration failed';return}
+      onLogin(d);
+    }catch{errEl.textContent='Cannot reach backend. Is the server running?'}
+  }
+}
+function onLogin(data){
+  token=data.access_token;currentUser=data.user;
+  localStorage.setItem('cc_token',token);
+  localStorage.setItem('cc_user',JSON.stringify(currentUser));
+  bootApp();
+}
+function logout(){
+  localStorage.removeItem('cc_token');localStorage.removeItem('cc_user');
+  currentUser=null;token=null;
+  document.getElementById('auth-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  toast('Signed out','info');
+}
+async function autoLogin(){
+  const t=localStorage.getItem('cc_token');
+  const u=localStorage.getItem('cc_user');
+  if(!t||!u) return;
+  token=t;
+  try{
+    const fd=new FormData();
+    const r=await fetch(API+'/auth/me',{headers:{Authorization:`Bearer ${t}`}});
+    if(r.ok){currentUser=await r.json();bootApp();}
+    else{localStorage.removeItem('cc_token');localStorage.removeItem('cc_user');}
+  }catch{}
+}
+
+// ─── BOOT ────────────────────────────────────────────────────────
+function bootApp(){
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('app').style.flexDirection='column';
+  const isOrg=currentUser.role==='org';
+  document.getElementById('amb-nav').style.display=isOrg?'none':'';
+  document.getElementById('org-nav').style.display=isOrg?'':'none';
+  document.getElementById('topbar-name').textContent=currentUser.name.split(' ')[0];
+  document.getElementById('topbar-avatar').textContent=currentUser.name[0].toUpperCase();
+  const h=new Date().getHours();
+  // greeting computed below
+  document.getElementById('dash-greeting').textContent=`${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}, ${currentUser.name.split(' ')[0]}! 👋`;
+  if(isOrg) navigate('org-dashboard');
+  else navigate('dashboard');
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────
+const pageMap={
+  'dashboard':'page-dashboard','tasks':'page-tasks','my-submissions':'page-my-submissions',
+  'leaderboard':'page-leaderboard','profile':'page-profile',
+  'org-dashboard':'page-org-dashboard','manage-tasks':'page-manage-tasks',
+  'review':'page-review','org-leaderboard':'page-org-leaderboard','ambassadors':'page-ambassadors'
+};
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById(pageMap[page]);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.classList.toggle('active', n.getAttribute('onclick')===`navigate('${page}')`);
+  });
+  window.location.hash=page;
+  loadPage(page);
+}
+async function loadPage(page){
+  switch(page){
+    case 'dashboard': await loadAmbDashboard(); break;
+    case 'tasks': await loadTasks(); break;
+    case 'my-submissions': await loadMySubmissions(); break;
+    case 'leaderboard': await loadLeaderboard('lb-podium','lb-body'); break;
+    case 'profile': await renderProfile(); break;
+    case 'org-dashboard': await loadOrgDashboard(); break;
+    case 'manage-tasks': await loadManageTasks(); break;
+    case 'review': await loadReview(); break;
+    case 'org-leaderboard': await loadLeaderboard('org-lb-podium','org-lb-body'); break;
+    case 'ambassadors': await loadAmbassadors(); break;
+  }
+}
+
+// ─── LEVEL SYSTEM ────────────────────────────────────────────────
+function getLevel(pts){
+  if(pts>=1000) return{label:'💎 Platinum',next:2000,prev:1000};
+  if(pts>=500)  return{label:'🥇 Gold',next:1000,prev:500};
+  if(pts>=200)  return{label:'🥈 Silver',next:500,prev:200};
+  if(pts>=50)   return{label:'🥉 Bronze',next:200,prev:50};
+  return{label:'🌱 Starter',next:50,prev:0};
+}
+
+// ─── AMB DASHBOARD ───────────────────────────────────────────────
+async function loadAmbDashboard(){
+  const [tasks,subs,lb,freshUser]=await Promise.all([
+    api('/tasks'),api('/submissions'),api('/leaderboard'),api('/auth/me')
+  ]);
+  if(!tasks||!subs||!lb) return;
+  // Always sync currentUser from server so points/badges are up-to-date
+  if(freshUser){
+    currentUser={...currentUser,...freshUser};
+    localStorage.setItem('cc_user',JSON.stringify(currentUser));
+  }
+  allTasks=tasks; allSubs=subs; leaderboardData=lb;
+  const pts=currentUser.points;
+  const approved=subs.filter(s=>s.status==='approved').length;
+  const pending=subs.filter(s=>s.status==='pending').length;
+  const rank=(lb.findIndex(a=>a.name===currentUser.name)+1)||'—';
+  // KPIs
+  document.getElementById('amb-kpis').innerHTML=`
+    ${kpi('🌟','Total Points',pts.toLocaleString(),'var(--color-gold)',`Rank #${rank}`)
+    }${kpi('✅','Tasks Done',approved,'var(--color-success)',`${pending} pending`)
+    }${kpi('🏅','Badges',currentUser.badges.length,'var(--color-purple)','Keep going!')
+    }${kpi('🔥','Streak',currentUser.streak+' days','var(--color-error)','Keep it up!')}
+  `;
+  // Level progress
+  const lv=getLevel(pts);
+  document.getElementById('dash-level').textContent=lv.label;
+  document.getElementById('pts-to-next').textContent=`${lv.next-pts} pts`;
+  const pct=Math.min(100,((pts-lv.prev)/(lv.next-lv.prev))*100);
+  setTimeout(()=>document.getElementById('level-progress').style.width=pct+'%',100);
+  // Badges
+  const badgeEl=document.getElementById('badge-list');
+  badgeEl.innerHTML=currentUser.badges.length?
+    currentUser.badges.map(b=>`<span class="badge-chip">${b}</span>`).join('')
+    :'<span style="font-size:var(--text-xs);color:var(--color-text-faint)">Complete tasks to earn badges!</span>';
+  // Mini leaderboard
+  const mini=document.getElementById('mini-leaderboard');
+  mini.innerHTML=lb.slice(0,5).map((a,i)=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-2) 0;
+      border-bottom:1px solid var(--color-divider);${i===4?'border:none':''}">
+      <div style="display:flex;align-items:center;gap:var(--space-2)">
+        <span style="font-weight:700;font-size:var(--text-xs);color:var(--color-text-muted);width:20px">#${i+1}</span>
+        <span style="font-size:var(--text-sm);font-weight:${a.name===currentUser.name?'700':'500'};
+          color:${a.name===currentUser.name?'var(--color-primary)':'var(--color-text)'}">${a.name}</span>
+      </div>
+      <span style="font-variant-numeric:tabular-nums;font-weight:700;font-size:var(--text-sm)">${a.points}</span>
+    </div>`).join('');
+  // Recent tasks
+  const rt=document.getElementById('recent-tasks');
+  rt.innerHTML=tasks.slice(0,3).map(t=>taskCard(t)).join('');
+}
+
+function kpi(icon,label,value,color,sub){
+  return `<div class="kpi-card">
+    <div class="kpi-icon" style="background:${color}20">${icon}</div>
+    <div class="kpi-value">${value}</div>
+    <div class="kpi-label">${label}</div>
+    <div class="kpi-change neu">${sub}</div>
+  </div>`;
+}
+
+// ─── TASKS ───────────────────────────────────────────────────────
+async function loadTasks(){
+  const [tasks,subs]=await Promise.all([api('/tasks'),api('/submissions')]);
+  if(!tasks) return;
+  allTasks=tasks; allSubs=subs||[];
+  renderTasks();
+}
+function renderTasks(){
+  const filter=document.getElementById('task-filter').value;
+  const grid=document.getElementById('tasks-grid');
+  let shown=allTasks.filter(t=>filter==='all'||t.my_status===filter);
+  document.getElementById('task-count').textContent=`${shown.length} task${shown.length!==1?'s':''}`;
+  grid.innerHTML=shown.length?shown.map(t=>taskCard(t)).join('')
+    :`<div class="empty" style="grid-column:1/-1"><div class="empty-icon">📋</div><h3>No tasks</h3><p>No tasks match this filter.</p></div>`;
+}
+function taskCard(t){
+  const statusMap={not_started:'',pending:'badge-warning',approved:'badge-success',rejected:'badge-error'};
+  const statusLabel={not_started:'',pending:'Submitted',approved:'Approved ✓',rejected:'Rejected'};
+  const myStatus=t.my_status||'not_started';
+  return `<div class="task-card">
+    <div class="task-card-header">
+      <div class="task-title">${t.title}</div>
+      ${myStatus!=='not_started'?`<span class="badge ${statusMap[myStatus]}">${statusLabel[myStatus]}</span>`:''}
+    </div>
+    <div class="task-desc">${t.description}</div>
+    <div class="task-meta">
+      <div class="task-points">⭐ ${t.points} pts</div>
+      <div class="task-deadline">Due ${t.deadline}</div>
+    </div>
+    <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-2)">
+      <span class="badge badge-muted">${t.proof_type}</span>
+      ${myStatus==='not_started'?`<button class="btn btn-primary btn-sm" onclick="openSubmit('${t.id}','${t.title}','${t.description}','${t.proof_type}')">Submit Proof</button>`:''}
+    </div>
+  </div>`;
+}
+
+// ─── SUBMIT PROOF ────────────────────────────────────────────────
+function openSubmit(id,title,desc,proofType){
+  currentTaskId=id;
+  document.getElementById('submit-modal-title').textContent=`Submit: ${title}`;
+  document.getElementById('submit-task-desc').textContent=desc;
+  document.getElementById('proof-label').textContent=proofType==='link'?'Paste the link':'Describe your proof / paste link';
+  document.getElementById('proof-input').value='';
+  openModal('submit-modal');
+}
+async function submitProof(){
+  const proof=document.getElementById('proof-input').value.trim();
+  if(!proof){toast('Please provide proof','error');return}
+  const r=await api('/submissions','POST',{task_id:currentTaskId,proof});
+  if(r){
+    toast('Proof submitted! Awaiting review.','success');
+    closeModal('submit-modal');
+    loadTasks();
+  }
+}
+
+// ─── MY SUBMISSIONS ──────────────────────────────────────────────
+async function loadMySubmissions(){
+  const subs=await api('/submissions');
+  if(!subs) return;
+  const body=document.getElementById('my-subs-body');
+  body.innerHTML=subs.length?subs.map(s=>`
+    <tr>
+      <td><strong>${s.task_title}</strong></td>
+      <td><span class="task-points">⭐ ${s.task_points}</span></td>
+      <td style="font-size:var(--text-xs);color:var(--color-text-muted)">${s.submitted_at.slice(0,10)}</td>
+      <td><span class="badge ${s.status==='approved'?'badge-success':s.status==='rejected'?'badge-error':'badge-warning'}">${s.status}</span></td>
+      <td style="font-size:var(--text-xs);color:var(--color-text-muted)">${s.review_note||'—'}</td>
+    </tr>`).join('')
+    :`<tr><td colspan="5"><div class="empty"><div class="empty-icon">📄</div><h3>No submissions yet</h3><p>Complete some tasks to see them here.</p></div></td></tr>`;
+}
+
+// ─── LEADERBOARD ─────────────────────────────────────────────────
+async function loadLeaderboard(podiumId,bodyId){
+  const lb=await api('/leaderboard');
+  if(!lb) return;
+  leaderboardData=lb;
+  renderLB(lb,podiumId,bodyId);
+}
+function renderLB(lb,podiumId,bodyId){
+  const top3=lb.slice(0,3);
+  const ordered=[top3[1]||null,top3[0]||null,top3[2]||null].filter(Boolean);
+  const pedClasses=['lb-pedestal lb-pedestal-2','lb-pedestal lb-pedestal-1','lb-pedestal lb-pedestal-3'];
+  const ranks=[2,1,3];
+  document.getElementById(podiumId).innerHTML=ordered.map((a,i)=>`
+    <div class="lb-podium-item">
+      <div class="lb-avatar">${a.name[0]}</div>
+      <div class="lb-name">${a.name}</div>
+      <div class="lb-pts">${a.points} pts</div>
+      <div class="${pedClasses[i]}">#${ranks[i]}</div>
+    </div>`).join('');
+  document.getElementById(bodyId).innerHTML=lb.map((a,i)=>`
+    <tr style="${a.name===currentUser.name?'background:var(--color-primary-hl)':''}">
+      <td><strong style="font-variant-numeric:tabular-nums">${i+1}</strong></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:var(--space-2)">
+          <div class="avatar" style="width:28px;height:28px;font-size:.6rem">${a.name[0]}</div>
+          ${a.name}${a.name===currentUser.name?'<span class="badge badge-primary" style="margin-left:4px">You</span>':''}
+        </div>
+      </td>
+      <td style="font-size:var(--text-xs);color:var(--color-text-muted)">${a.college||'—'}</td>
+      <td><strong style="font-variant-numeric:tabular-nums;color:var(--color-gold)">${a.points}</strong></td>
+      <td>${a.badges.slice(0,3).map(b=>`<span style="font-size:.8rem">${b.split(' ')[0]}</span>`).join(' ')}</td>
+      <td>${a.streak?`<span class="streak-flame">🔥</span> ${a.streak}d`:'—'}</td>
+    </tr>`).join('');
+}
+
+// ─── PROFILE ─────────────────────────────────────────────────────
+async function renderProfile(){
+  const freshUser=await api('/auth/me');
+  if(freshUser){
+    currentUser={...currentUser,...freshUser};
+    localStorage.setItem('cc_user',JSON.stringify(currentUser));
+  }
+  const pts=currentUser.points;
+  const lv=getLevel(pts);
+  document.getElementById('profile-hero').innerHTML=`
+    <div class="profile-avatar">${currentUser.name[0]}</div>
+    <div class="profile-info">
+      <h2>${currentUser.name}</h2>
+      <p>${currentUser.college||'Ambassador'} · ${lv.label}</p>
+      <div class="profile-stats">
+        <div class="profile-stat"><div class="profile-stat-val">${pts}</div><div class="profile-stat-lbl">Points</div></div>
+        <div class="profile-stat"><div class="profile-stat-val">${currentUser.badges.length}</div><div class="profile-stat-lbl">Badges</div></div>
+        <div class="profile-stat"><div class="profile-stat-val">${currentUser.streak}</div><div class="profile-stat-lbl">Streak</div></div>
+      </div>
+    </div>`;
+  const badgeEl=document.getElementById('profile-badges');
+  badgeEl.innerHTML=currentUser.badges.length?
+    currentUser.badges.map(b=>`<span class="badge-chip">${b}</span>`).join('')
+    :`<span style="font-size:var(--text-xs);color:var(--color-text-faint)">No badges yet — complete tasks to earn them!</span>`;
+  const sumEl=document.getElementById('profile-summary');
+  const pct=Math.min(100,((pts-lv.prev)/(lv.next-lv.prev))*100).toFixed(0);
+  sumEl.innerHTML=`
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:var(--text-xs);margin-bottom:var(--space-1)">
+        <span>${lv.label}</span><span>${pts}/${lv.next} pts</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div style="font-size:var(--text-sm);color:var(--color-text-muted)">📧 ${currentUser.email}</div>
+    <div style="font-size:var(--text-sm);color:var(--color-text-muted)">🏫 ${currentUser.college||'Not specified'}</div>
+    <div style="font-size:var(--text-sm);color:var(--color-text-muted)">📅 Joined ${currentUser.created_at?.slice(0,10)||'—'}</div>`;
+}
+
+// ─── ORG DASHBOARD ───────────────────────────────────────────────
+async function loadOrgDashboard(){
+  const [analytics,lb]=await Promise.all([api('/analytics'),api('/leaderboard')]);
+  if(!analytics||!lb) return;
+  document.getElementById('org-kpis').innerHTML=`
+    ${kpi('👥','Total Ambassadors',analytics.total_ambassadors,'var(--color-primary)','Registered')}
+    ${kpi('📋','Active Tasks',analytics.total_tasks,'var(--color-teal)','Across all colleges')}
+    ${kpi('📤','Total Submissions',analytics.total_submissions,'var(--color-gold)','All time')}
+    ${kpi('⏳','Pending Review',analytics.pending,'var(--color-warning)',`${analytics.approved} approved`)}
+    ${kpi('⭐','Points Awarded',analytics.total_points_awarded,'var(--color-success)','Approved tasks')}
+  `;
+  // Top ambassadors
+  document.getElementById('org-top-body').innerHTML=lb.slice(0,5).map((a,i)=>`
+    <tr><td><strong>#${i+1}</strong></td><td>${a.name}</td>
+    <td style="font-size:var(--text-xs)">${a.college||'—'}</td>
+    <td><strong style="color:var(--color-gold)">${a.points}</strong></td>
+    <td>${a.badges.slice(0,2).map(b=>b.split(' ')[0]).join(' ')||'—'}</td></tr>`).join('');
+  // Charts
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+  const textColor=isDark?'#8b93b8':'#6b7280';
+  Chart.defaults.color=textColor;
+  if(statusChart) statusChart.destroy();
+  statusChart=new Chart(document.getElementById('status-chart'),{
+    type:'doughnut',
+    data:{labels:['Approved','Pending','Rejected'],
+      datasets:[{data:[analytics.approved,analytics.pending,analytics.rejected],
+        backgroundColor:['#16a34a','#d97706','#dc2626'],borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',
+      plugins:{legend:{position:'bottom',labels:{font:{size:11},padding:12}}}}
+  });
+  if(collegeChart) collegeChart.destroy();
+  const top=analytics.top_colleges.slice(0,5);
+  collegeChart=new Chart(document.getElementById('college-chart'),{
+    type:'bar',
+    data:{labels:top.map(c=>c.college||'Unknown'),
+      datasets:[{data:top.map(c=>c.points),
+        backgroundColor:'rgba(79,70,229,.7)',borderRadius:6,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{y:{grid:{color:isDark?'rgba(255,255,255,.05)':'rgba(0,0,0,.05)'},ticks:{font:{size:10}}},
+              x:{grid:{display:false},ticks:{font:{size:10}}}}}
+  });
+}
+
+// ─── MANAGE TASKS ─────────────────────────────────────────────────
+async function loadManageTasks(){
+  const [tasks,subs]=await Promise.all([api('/tasks'),api('/submissions')]);
+  if(!tasks) return;
+  const body=document.getElementById('manage-tasks-body');
+  body.innerHTML=tasks.map(t=>{
+    const count=subs?subs.filter(s=>s.task_id===t.id).length:0;
+    return `<tr>
+      <td><strong>${t.title}</strong></td>
+      <td><span class="task-points">⭐ ${t.points}</span></td>
+      <td><span class="badge badge-muted">${t.proof_type}</span></td>
+      <td style="font-size:var(--text-xs)">${t.deadline}</td>
+      <td>${count}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteTask('${t.id}')">Delete</button></td>
+    </tr>`;}).join('');
+}
+async function createTask(){
+  const title=document.getElementById('ct-title').value.trim();
+  const description=document.getElementById('ct-desc').value.trim();
+  const points=parseInt(document.getElementById('ct-points').value);
+  const proof_type=document.getElementById('ct-proof').value;
+  const deadline=document.getElementById('ct-deadline').value;
+  if(!title||!description||!points||!deadline){toast('Fill all fields','error');return}
+  const r=await api('/tasks','POST',{title,description,points,proof_type,deadline});
+  if(r){toast('Task created!','success');closeModal('create-task-modal');loadManageTasks();}
+}
+async function deleteTask(id){
+  if(!confirm('Delete this task?')) return;
+  const r=await api('/tasks/'+id,'DELETE');
+  if(r) {toast('Task deleted','info');loadManageTasks();}
+}
+
+// ─── REVIEW PROOFS ────────────────────────────────────────────────
+async function loadReview(){
+  const subs=await api('/submissions');
+  if(!subs) return;
+  allSubs=subs;
+  renderReview();
+}
+function filterSubs(status,el){
+  currentSubFilter=status;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderReview();
+}
+function renderReview(){
+  const filtered=allSubs.filter(s=>s.status===currentSubFilter);
+  const body=document.getElementById('review-body');
+  body.innerHTML=filtered.length?filtered.map(s=>`<tr>
+    <td><strong>${s.ambassador_name}</strong></td>
+    <td style="font-size:var(--text-xs)">${s.college||'—'}</td>
+    <td>${s.task_title}</td>
+    <td><span class="task-points">⭐ ${s.task_points}</span></td>
+    <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--text-xs)">${s.proof}</td>
+    <td style="font-size:var(--text-xs);color:var(--color-text-muted)">${s.submitted_at.slice(0,10)}</td>
+    <td>${s.status==='pending'?`<button class="btn btn-sm btn-primary" onclick="openReview('${s.id}')">Review</button>`:`<span class="badge ${s.status==='approved'?'badge-success':'badge-error'}">${s.status}</span>`}</td>
+  </tr>`).join('')
+  :`<tr><td colspan="7"><div class="empty"><div class="empty-icon">📋</div><h3>No ${currentSubFilter} submissions</h3></div></td></tr>`;
+}
+function escapeHtml(s){return s.replace(/'/g,"&#39;").replace(/"/g,"&quot;")}
+function openReview(subId){
+  const sub = allSubs.find(s=>s.id===subId);
+  if(!sub){toast('Submission not found','error');return;}
+  document.getElementById('review-sub-id').value = subId;
+  document.getElementById('review-proof-text').textContent = sub.proof;
+  document.getElementById('review-note').value = '';
+  openModal('review-modal');
+}
+async function reviewSub(action){
+  const id=document.getElementById('review-sub-id').value;
+  const note=document.getElementById('review-note').value;
+  if(!id){toast('No submission selected','error');return;}
+  console.log('Reviewing submission:', id, 'action:', action);
+  const r=await api('/submissions/review','POST',{submission_id:id,action,note});
+  console.log('Review response:', r);
+  if(r){
+    toast(
+      action==='approve'
+        ?`✅ Approved! ${r.task_points||''} points awarded to ${r.ambassador_name}.`
+        :`❌ Submission rejected.`,
+      action==='approve'?'success':'info'
+    );
+    closeModal('review-modal');
+    // Reload both review list and org dashboard charts
+    await Promise.all([loadReview(), loadOrgDashboard()]);
+  }
+}
+
+// ─── ORG LEADERBOARD ──────────────────────────────────────────────
+// reuses loadLeaderboard
+
+// ─── AMBASSADORS ─────────────────────────────────────────────────
+async function loadAmbassadors(){
+  const lb=await api('/leaderboard');
+  if(!lb) return;
+  document.getElementById('ambassadors-body').innerHTML=lb.map(a=>`<tr>
+    <td><div style="display:flex;align-items:center;gap:var(--space-2)"><div class="avatar" style="width:28px;height:28px;font-size:.6rem">${a.name[0]}</div>${a.name}</div></td>
+    <td style="font-size:var(--text-xs)">${a.college||'—'}</td>
+    <td><strong style="color:var(--color-gold)">${a.points}</strong></td>
+    <td>${a.badges.map(b=>b.split(' ')[0]).join(' ')||'—'}</td>
+    <td style="font-size:var(--text-xs);color:var(--color-text-muted)">—</td>
+    <td>${a.streak?`🔥 ${a.streak}d`:'—'}</td>
+  </tr>`).join('');
+}
+
+// ─── MODALS ───────────────────────────────────────────────────────
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o) o.classList.remove('open')})
+});
+
+// ─── INIT ─────────────────────────────────────────────────────────
+autoLogin();
+// Keyboard shortcut: Enter on auth
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('auth-screen').style.display!=='none') handleAuth();
+});
+</script>
+</body>
+</html>
